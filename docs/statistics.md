@@ -62,6 +62,10 @@ The plain tolerance rule (without `--require-ci`) is unaffected: a degradation b
 
 Rule 3 matters because means are computed over **scored examples only**. Without it, a system that started crashing on its hardest examples could show an *improved* mean.
 
+## Wilson intervals for single-run pass rates (`osel run show`)
+
+When a metric's per-example scores in a run are all 0/1 (pass/fail), `osel run show` displays the pass rate together with its closed-form Wilson score interval (e.g. `0.800` with `[0.490, 0.943]` for 8/10 at 95% confidence) instead of the bootstrap interval. Non-binary (graded) metrics continue to display their bootstrap confidence interval unchanged.
+
 ## Exact intervals for pass/fail metrics (`--paired-method auto`)
 
 The default paired interval is a percentile bootstrap. For **pass/fail metrics** (every paired score is 0 or 1, such as `exact_match` or `contains`) on small eval sets, that interval is too narrow. In our simulation it contained the true difference as rarely as 51% of the time at n = 10 and 75% at n = 20, against a nominal 95% (see `operations/acceleration/statistics/coverage-exact.md` in the repository).
