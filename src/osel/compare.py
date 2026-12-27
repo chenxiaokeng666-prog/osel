@@ -45,6 +45,7 @@ class MetricComparison:
     scored_sets_differ: bool = False
     paired_baseline_mean: float | None = None
     paired_current_mean: float | None = None
+    # Cohen's d_z over the examples scored in both runs; positive = current scored higher.
     effect_size: float | None = None
 
     def degradation(self) -> float:
@@ -91,14 +92,18 @@ def compatibility_issues(baseline: RunRecord, current: RunRecord) -> list[str]:
 
 
 def _cohens_dz(baseline: list[float], current: list[float]) -> float | None:
-    """Standardized paired effect size (Cohen's d_z = mean(diff) / sd(diff))."""
+    """Cohen's d_z: mean(current - baseline) / sample standard deviation (n - 1) of the differences.
+
+    None with fewer than two pairs, or when the differences do not vary beyond rounding error.
+    """
     if len(baseline) != len(current) or len(baseline) < 2:
         return None
     diffs = [c - b for b, c in zip(baseline, current, strict=True)]
     mean_diff = sum(diffs) / len(diffs)
     var = sum((d - mean_diff) ** 2 for d in diffs) / (len(diffs) - 1)
     sd = math.sqrt(var)
-    if sd <= EPS:
+    scale = max(1.0, *(abs(v) for v in (*baseline, *current)))
+    if sd <= EPS * scale:
         return None
     return mean_diff / sd
 
