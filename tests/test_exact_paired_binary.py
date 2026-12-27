@@ -216,6 +216,34 @@ def test_unknown_method_is_invalid_input() -> None:
         compare_runs(b, c, paired_method="magic")
 
 
+@pytest.mark.parametrize(
+    ("lower_is_better", "current", "result", "flips", "counts"),
+    [
+        (False, [0, 0, 0, 0], "DEGRADED", "2 worse, 0 better", (2, 0)),
+        (False, [1, 1, 1, 0], "IMPROVED", "0 worse, 1 better", (0, 1)),
+        (True, [0, 0, 0, 0], "IMPROVED", "0 worse, 2 better", (2, 0)),
+        (True, [1, 1, 1, 0], "DEGRADED", "1 worse, 0 better", (0, 1)),
+    ],
+)
+def test_flip_labels_follow_metric_direction(lower_is_better, current, result, flips, counts) -> None:
+    from osel.report import render_comparison
+
+    def run(name: str, scores: list[int]) -> RunRecord:
+        rec = osel.evaluate(
+            [{"id": str(i), "input": i, "reference": "1"} for i in range(4)],
+            metrics=["exact_match"], predictions={str(i): str(s) for i, s in enumerate(scores)}, name=name,
+        )
+        rec.metrics["exact_match"]["higher_is_better"] = not lower_is_better
+        return rec
+
+    cmp = compare_runs(run("b", [1, 1, 0, 0]), run("c", current), paired_method="auto")
+    text = render_comparison(cmp)
+    assert f"  {result} (CI includes 0)" in text
+    assert f"flips {flips}; McNemar" in text
+    # Only the label depends on direction: b is always 1 -> 0 and c is always 0 -> 1.
+    assert (cmp.metrics[0].discordant_b, cmp.metrics[0].discordant_c) == counts
+
+
 def _flips(n_worse: int, n_better: int) -> tuple[RunRecord, RunRecord]:
     """40 paired examples; n_worse go 1 -> 0 and n_better go 0 -> 1."""
     base = [1.0] * 20 + [0.0] * 20

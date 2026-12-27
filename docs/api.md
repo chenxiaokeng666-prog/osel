@@ -1,3 +1,8 @@
+---
+title: "Python API"
+description: "Use osel from Python: evaluate in memory, import results, compare two runs and find regressions."
+---
+
 # Python API
 
 Everything the CLI does is available from Python:
@@ -37,6 +42,36 @@ Pass `predictions={"q1": "Paris", ...}` instead of `predict=` if you already hav
 
 The callable is recorded as `module:qualname` for provenance only. osel does not record or hash the function's code, so record your model or prompt version in `name`.
 
+## Gate an evaluation from pytest
+
+This recipe requires the in-memory API first released in OSEL **0.1.0a2** (an alpha release).
+Save this as `test_evaluation.py` and run `python -m pytest test_evaluation.py`.
+The example uses deterministic predictions and does not call a model service.
+
+```python
+import osel
+
+
+def test_evaluation_meets_minimum():
+    examples = [
+        {"id": "a", "input": "One plus one?", "reference": "2"},
+        {"id": "b", "input": "Two plus two?", "reference": "4"},
+    ]
+    predictions = {"a": "2", "b": "4"}
+    run = osel.evaluate(examples, predictions=predictions, metrics=["exact_match"])
+    result = run.aggregates["exact_match"]
+    assert result["n_errors"] == 0
+    assert result["mean"] >= 0.75
+```
+
+The mean covers only the examples that were scored, so check `n_errors` first.
+Without that check, a `predict` function that raises on some examples can still
+pass the gate, and if every example fails the mean is `None`.
+
+Change the second prediction to `"5"` and rerun the test. The mean falls to
+`0.5`, so pytest exits with a failure. For a real system, pass its callable as
+`predict=` instead of supplying the fixed predictions.
+
 ## Reference
 
 | Name | Purpose |
@@ -44,6 +79,11 @@ The callable is recorded as `module:qualname` for provenance only. osel does not
 | `load_dataset(path, encoding="utf-8") -> Dataset` | Load and validate; raises `InvalidInputError` with row-level `details` |
 | `osel.dataset.validate_dataset(path)` | `(dataset or None, [RowError])` without raising for row problems |
 | `load_config(path) -> EvalConfig` | Parse and validate a config |
+| `import_lm_eval(path, *, metrics=None, filter=None, name=None, lower_is_better=())` | lm-evaluation-harness `--log_samples` file → `RunRecord` (does not save); see [the guide](howto-lm-eval.md) |
+| `import_lighteval(path, *, metrics=None, name=None, lower_is_better=())` | Hugging Face lighteval details file (Parquet with `osel[lighteval]`, or a JSON Lines export) → `RunRecord` (does not save); see [the guide](howto-lighteval.md) |
+| `import_promptfoo(path, *, prompt=None, provider=None, column=None, name=None)` | One column of a promptfoo `eval -o results.json` file → `RunRecord` with `pass`, `score` and named metrics (does not save); see [the guide](howto-promptfoo.md) |
+| `import_deepeval(source, *, name=None, lower_is_better=(), higher_is_better=())` | A DeepEval test-run JSON file, its parsed JSON, or the `EvaluationResult` returned by `deepeval.evaluate(...)` → `RunRecord` with `pass` and, per metric, its score and `<metric> [pass]` (does not save; does not import deepeval); see [the guide](howto-deepeval.md) |
+| `import_scores(path, *, id_columns="id", score_columns="score", lower_is_better=(), rows=None, where=None, name=None)` | CSV, TSV, JSON Lines or JSON file (or `.gz`) with one row per question → `RunRecord` with one metric per score column (does not save); `where` is a mapping such as `{"mode": "fast"}`; `config` records the columns, filter, row counts and unscored counts; see [the guide](compare-scores.md) |
 | `evaluate(examples, *, metrics, predict=None, predictions=None, name='run', seed=0, confidence=0.95, bootstrap_samples=1000)` | In-memory evaluation → `RunRecord` (does not save) |
 | `dataset_from_records(rows) -> Dataset` | Validate in-memory example dicts |
 | `run_evaluation(config) -> RunRecord` | Execute (does not save) |

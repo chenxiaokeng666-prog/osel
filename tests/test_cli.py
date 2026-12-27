@@ -53,33 +53,6 @@ def test_validate_exit_codes(capsys, fixtures: Path) -> None:
     assert code == 2 and "not found" in err
 
 
-def test_run_list_json_empty_store(tmp_path: Path, monkeypatch, capsys) -> None:
-    monkeypatch.chdir(tmp_path)
-    code, out, _ = run(["run", "list", "--json"], capsys)
-    assert code == 0
-    assert json.loads(out) == []
-
-
-def test_run_list_json_two_runs_oldest_first(capsys, quickstart: Path, monkeypatch) -> None:
-    monkeypatch.chdir(quickstart)
-    assert run(["eval", "run", "config.yaml", "-o", "baseline.json"], capsys)[0] == 0
-    assert run(["eval", "run", "config_v2.yaml", "-o", "current.json"], capsys)[0] == 0
-    code, out, _ = run(["run", "list", "--json"], capsys)
-    assert code == 0
-    rows = json.loads(out)
-    assert len(rows) == 2
-    assert [row["run_id"] for row in rows] == [
-        json.loads(Path("baseline.json").read_text(encoding="utf-8"))["run_id"],
-        json.loads(Path("current.json").read_text(encoding="utf-8"))["run_id"],
-    ]
-    for row in rows:
-        assert set(row) == {"run_id", "created_at", "name", "path"}
-        record = json.loads(Path(row["path"]).read_text(encoding="utf-8"))
-        assert row["name"] == record["name"]
-        assert row["created_at"] == record["created_at"]
-    assert [row["created_at"] for row in rows] == sorted(row["created_at"] for row in rows)
-
-
 def test_full_workflow(capsys, quickstart: Path, monkeypatch) -> None:
     """The quickstart, exactly as documented, with known expected results."""
     monkeypatch.chdir(quickstart)
@@ -217,6 +190,88 @@ def test_internal_error_exit_3(capsys, monkeypatch) -> None:
     monkeypatch.setattr(cli, "cmd_run_list", boom)
     code, _, err = run(["run", "list"], capsys)
     assert code == 3 and "internal error" in err
+
+
+def test_run_list_json_empty_store(tmp_path: Path, monkeypatch, capsys) -> None:
+    monkeypatch.chdir(tmp_path)
+    code, out, _ = run(["run", "list", "--json"], capsys)
+    assert code == 0
+    assert json.loads(out) == []
+
+
+def test_run_list_json_two_runs_oldest_first(capsys, quickstart: Path, monkeypatch) -> None:
+    monkeypatch.chdir(quickstart)
+    assert run(["eval", "run", "config.yaml", "-o", "baseline.json"], capsys)[0] == 0
+    assert run(["eval", "run", "config_v2.yaml", "-o", "current.json"], capsys)[0] == 0
+    code, out, _ = run(["run", "list", "--json"], capsys)
+    assert code == 0
+    rows = json.loads(out)
+    assert len(rows) == 2
+    assert [row["run_id"] for row in rows] == [
+        json.loads(Path("baseline.json").read_text(encoding="utf-8"))["run_id"],
+        json.loads(Path("current.json").read_text(encoding="utf-8"))["run_id"],
+    ]
+    for row in rows:
+        assert set(row) == {"run_id", "created_at", "name", "path"}
+        record = json.loads(Path(row["path"]).read_text(encoding="utf-8"))
+        assert row["name"] == record["name"]
+        assert row["created_at"] == record["created_at"]
+    assert [row["created_at"] for row in rows] == sorted(row["created_at"] for row in rows)
+
+    code, out, _ = run(["run", "list"], capsys)
+    assert code == 0
+    assert out.splitlines() == [
+        f"{row['run_id']}  {row['created_at']}  {row['name']}" for row in rows
+    ]
+
+
+def test_run_list_escapes_control_characters_in_text_form(capsys, tmp_path: Path) -> None:
+    """A newline or ESC in a stored name or date cannot break up the list or
+    drive the terminal; ordinary non-English names print unchanged (#160)."""
+    def run_record(run_id: str, created_at: str, name: str) -> dict:
+        return {
+            "schema_version": "1", "run_id": run_id, "created_at": created_at, "name": name,
+            "osel_version": "0.1.0", "config": {}, "dataset": {}, "metrics": {},
+            "environment": {}, "statistics": {}, "aggregates": {}, "examples": [],
+        }
+
+    store = tmp_path / "runs"
+    store.mkdir()
+    (store / "20260101T000000-aaaa.json").write_text(
+        json.dumps(run_record(
+            "20260101T000000-aaaa", "2026-01-01T00:00:00", "evil\nINJECTED  line\x1b[31m red")),
+        encoding="utf-8")
+    (store / "20260102T000000-bbbb.json").write_text(
+        json.dumps(run_record(
+            "20260102T000000-bbbb", "2026-01-02\x1b[2J", "\u57fa\u51c6\u6d4b\u8bd5 caf\u00e9")),
+        encoding="utf-8")
+    code, out, _ = run(["--store", str(store), "run", "list"], capsys)
+    assert code == 0
+    assert "\x1b" not in out
+    lines = out.splitlines()
+    assert len(lines) == 2
+    assert lines[0] == "20260101T000000-aaaa  2026-01-01T00:00:00  evil\\nINJECTED  line\\x1b[31m red"
+    assert lines[1] == "20260102T000000-bbbb  2026-01-02\\x1b[2J  \u57fa\u51c6\u6d4b\u8bd5 caf\u00e9"
+
+
+def test_run_list_marks_invalid_records_unreadable_in_both_formats(capsys, tmp_path: Path) -> None:
+    """Valid JSON without a run schema must not look like a readable run (#161)."""
+    (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
+    (tmp_path / "incomplete.json").write_text(
+        json.dumps({"run_id": "incomplete", "created_at": "2026-01-01", "name": "partial"}),
+        encoding="utf-8",
+    )
+    args = ["--store", str(tmp_path), "run", "list"]
+    code, out, _ = run(args, capsys)
+    assert code == 0
+    assert out.splitlines() == ["broken  (unreadable)", "incomplete  (unreadable)"]
+
+    code, out, _ = run([*args, "--json"], capsys)
+    assert code == 0
+    assert json.loads(out) == [
+        {"run_id": "broken", "unreadable": True},
+        {"run_id": "incomplete", "unreadable": True},
+    ]
 
 
 def test_module_entry_point(tmp_path: Path) -> None:
