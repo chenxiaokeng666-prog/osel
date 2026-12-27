@@ -280,3 +280,28 @@ def test_no_few_changed_warning_without_exact_method_or_changes() -> None:
     assert not _few_changed(compare_runs(b, c).warnings)  # bootstrap default
     b, c = _flips(0, 0)
     assert not _few_changed(compare_runs(b, c, paired_method="auto").warnings)
+
+
+def test_few_changed_warning_is_singular_for_one_change() -> None:
+    b, c = _flips(1, 0)
+    warnings = compare_runs(b, c, paired_method="auto").warnings
+    assert (
+        "metric 'exact_match': only 1 question changed between runs; at least 6 are needed for p < 0.05"
+        in warnings
+    )
+
+
+@pytest.mark.parametrize(
+    ("confidence", "needed", "alpha"),
+    [(0.9, 5, "0.1"), (0.9375, 6, "0.0625"), (0.95, 6, "0.05"), (0.99, 8, "0.01"), (0.999, 11, "0.001")],
+)
+def test_few_changed_threshold_follows_confidence(confidence, needed, alpha) -> None:
+    from osel.stats import mcnemar_exact
+
+    # The threshold is the first count at which a one-sided split gets below 1 - confidence.
+    assert mcnemar_exact(0, needed) < 1 - confidence <= mcnemar_exact(0, needed - 1)
+    b, c = _flips(needed - 1, 0)
+    warned = _few_changed(compare_runs(b, c, paired_method="auto", confidence=confidence).warnings)
+    assert len(warned) == 1 and warned[0].endswith(f"at least {needed} are needed for p < {alpha}")
+    b, c = _flips(needed, 0)
+    assert not _few_changed(compare_runs(b, c, paired_method="auto", confidence=confidence).warnings)

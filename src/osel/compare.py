@@ -122,9 +122,16 @@ def _uninformative_ci_reason(paired: stats.PairedDifference, confidence: float) 
     return None
 
 
-# With 5 or fewer discordant pairs, the exact two-sided McNemar test cannot reach
-# p < 0.05 whatever the split (2 * 0.5**5 = 0.0625).
-MIN_DISCORDANT_FOR_SIGNIFICANCE = 6
+def _min_changes_for_significance(confidence: float) -> int:
+    """Fewest changed examples whose exact two-sided McNemar p-value can be below 1 - confidence.
+
+    The smallest p-value for n changes is 2 * 0.5**n, when all go the same way: 0.0625 for n = 5 and
+    0.03125 for n = 6, so at 95% confidence the answer is 6.
+    """
+    n = 1
+    while 2 * 0.5**n >= 1 - confidence:
+        n += 1
+    return n
 
 
 def _comparison_warnings(results: list[MetricComparison], confidence: float) -> list[str]:
@@ -140,10 +147,11 @@ def _comparison_warnings(results: list[MetricComparison], confidence: float) -> 
             out.append(f"metric {mc.metric!r}: {mc.ci_note}; treat its interval as not informative")
         elif mc.paired_method == "exact-binary":
             changed = (mc.discordant_b or 0) + (mc.discordant_c or 0)
-            if 0 < changed < MIN_DISCORDANT_FOR_SIGNIFICANCE:
+            needed = _min_changes_for_significance(confidence)
+            if 0 < changed < needed:
                 out.append(
-                    f"metric {mc.metric!r}: only {changed} questions changed between runs; "
-                    f"at least {MIN_DISCORDANT_FOR_SIGNIFICANCE} are needed for p < 0.05"
+                    f"metric {mc.metric!r}: only {changed} question{'s' if changed != 1 else ''} changed "
+                    f"between runs; at least {needed} are needed for p < {1 - confidence:.4g}"
                 )
             if 0 < mc.paired_n < stats.SMALL_SAMPLE:
                 out.append(
