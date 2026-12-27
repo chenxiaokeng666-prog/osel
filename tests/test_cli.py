@@ -323,7 +323,7 @@ def test_compare_markdown_snapshot(capsys, quickstart: Path, monkeypatch) -> Non
     lines = out.strip().splitlines()
     assert lines[0] == f"## Compare baseline {base['run_id']} -> current {cur['run_id']}"
     assert lines[2] == (
-        "| metric | baseline | current | difference | paired 95% interval | method | result |"
+        "| metric | baseline | current | delta | n | paired 95% CI | method | result |"
     )
     rows = {
         ln.split("|")[1].strip(): ln
@@ -331,9 +331,16 @@ def test_compare_markdown_snapshot(capsys, quickstart: Path, monkeypatch) -> Non
         if ln.startswith("| ") and "metric |" not in ln
     }
     assert rows["exact_match"].startswith("| exact_match | 0.8000 | 0.6000 | -0.2000 |")
-    assert rows["exact_match"].endswith("| bootstrap | degraded |")
+    assert rows["exact_match"].endswith("| bootstrap | DEGRADED (CI includes 0) |")
 
     code, text_default, _ = run(["compare", "baseline.json", "current.json"], capsys)
     assert code == 0 and "DEGRADED" in text_default and "|" not in text_default
     code, js, _ = run(["compare", "baseline.json", "current.json", "--json"], capsys)
     assert code == 0 and json.loads(js)["baseline_run"] == base["run_id"]
+
+
+def test_compare_json_and_format_cannot_be_combined(capsys) -> None:
+    with pytest.raises(SystemExit) as stop:
+        run(["compare", "a.json", "b.json", "--json", "--format", "markdown"], capsys)
+    assert stop.value.code == 2
+    assert "not allowed with argument" in capsys.readouterr().err

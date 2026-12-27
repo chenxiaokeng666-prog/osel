@@ -841,10 +841,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-incompatible", action="store_true",
         help="show aggregate deltas even if dataset/metric versions differ (no paired stats)",
     )
-    c.add_argument("--json", action="store_true")
-    c.add_argument(
+    how = c.add_mutually_exclusive_group()
+    how.add_argument("--json", action="store_true")
+    how.add_argument(
         "--format", choices=["text", "markdown"], default="text",
-        help="text (default) or markdown table for pull request comments",
+        help="text (default) or markdown table for pull request comments; not with --json",
     )
     c.add_argument(
         "--paired-method", choices=["bootstrap", "auto"], default="bootstrap",

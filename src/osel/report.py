@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from typing import Any
 
 from osel.compare import Comparison, Regression
@@ -130,17 +131,9 @@ def render_run_csv(record: RunRecord) -> str:
     return buf.getvalue().removesuffix("\n")
 
 
-def render_comparison(cmp: Comparison) -> str:
-    conf = int(round(cmp.confidence * 100))
-    lines = [f"Compare baseline {cmp.baseline_run}  ->  current {cmp.current_run}"]
-    if cmp.issues:
-        lines.append("  INCOMPATIBLE — showing aggregate deltas only, no paired statistics:")
-        lines += [f"    - {i}" for i in cmp.issues]
-    lines += [
-        "",
-        f"  {'metric':<16}{'baseline':>10}{'current':>10}{'delta':>10}{'n':>7}"
-        f"{f'paired {conf}% CI':>26}  result",
-    ]
+def _comparison_rows(cmp: Comparison) -> list[tuple[str, str, str, str, str, str, str]]:
+    """Metric, baseline, current, delta, n, interval and result, as shown in every text format."""
+    rows = []
     for mc in cmp.metrics:
         ci = (
             f"[{_fmt(mc.paired_ci_low)}, {_fmt(mc.paired_ci_high)}]"
@@ -157,21 +150,26 @@ def render_comparison(cmp: Comparison) -> str:
         shared = mc.scored_sets_differ and mc.paired_n > 0
         b_mean = mc.paired_baseline_mean if shared else mc.baseline_mean
         c_mean = mc.paired_current_mean if shared else mc.current_mean
-        lines.append(
-            f"  {mc.metric:<16}{_fmt(b_mean):>10}{_fmt(c_mean):>10}"
-            f"{delta:>10}{mc.paired_n:>7}{ci:>26}  {mc.direction.upper()}{note}"
+        rows.append(
+            (mc.metric, _fmt(b_mean), _fmt(c_mean), delta, str(mc.paired_n), ci, mc.direction.upper() + note)
         )
+    return rows
+
+
+def _comparison_notes(cmp: Comparison) -> list[str]:
+    """The lines below the table: failed examples, flips, and metrics in only one run."""
+    notes: list[str] = []
     for mc in cmp.metrics:
         if mc.scored_sets_differ:
-            lines.append(
-                f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors}; "
+            notes.append(
+                f"{mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors}; "
                 f"compared on the {mc.paired_n} scored in both runs (each run's own mean: "
                 f"{_fmt(mc.baseline_mean)} over {mc.baseline_n} -> "
                 f"{_fmt(mc.current_mean)} over {mc.current_n})"
             )
         elif mc.current_n_errors != mc.baseline_n_errors:
-            lines.append(
-                f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors} "
+            notes.append(
+                f"{mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors} "
                 f"(scored {mc.baseline_n} -> {mc.current_n}; means use scored examples only)"
             )
     for mc in cmp.metrics:
@@ -180,67 +178,80 @@ def render_comparison(cmp: Comparison) -> str:
             worse, better = mc.discordant_b, mc.discordant_c
             if not mc.higher_is_better:
                 worse, better = better, worse
-            lines.append(
-                f"  {mc.metric}: exact paired interval (Newcombe score); flips "
+            notes.append(
+                f"{mc.metric}: exact paired interval (Newcombe score); flips "
                 f"{worse} worse, {better} better; McNemar exact p = {mc.mcnemar_p:.4g}"
             )
     if cmp.missing_in_current:
-        lines.append(f"  missing in current: {', '.join(cmp.missing_in_current)}")
+        notes.append(f"missing in current: {', '.join(cmp.missing_in_current)}")
     if cmp.new_in_current:
-        lines.append(f"  new in current: {', '.join(cmp.new_in_current)}")
+        notes.append(f"new in current: {', '.join(cmp.new_in_current)}")
+    return notes
+
+
+def render_comparison(cmp: Comparison) -> str:
+    conf = int(round(cmp.confidence * 100))
+    lines = [f"Compare baseline {cmp.baseline_run}  ->  current {cmp.current_run}"]
+    if cmp.issues:
+        lines.append("  INCOMPATIBLE — showing aggregate deltas only, no paired statistics:")
+        lines += [f"    - {i}" for i in cmp.issues]
+    lines += [
+        "",
+        f"  {'metric':<16}{'baseline':>10}{'current':>10}{'delta':>10}{'n':>7}"
+        f"{f'paired {conf}% CI':>26}  result",
+    ]
+    for metric, b_mean, c_mean, delta, n, ci, result in _comparison_rows(cmp):
+        lines.append(f"  {metric:<16}{b_mean:>10}{c_mean:>10}{delta:>10}{n:>7}{ci:>26}  {result}")
+    lines += [f"  {note}" for note in _comparison_notes(cmp)]
     if cmp.warnings:
         lines += ["", "  warnings:"] + [f"    - {w}" for w in cmp.warnings]
     return "\n".join(lines)
 
 
+# Control characters, line separators, and bidirectional controls that could reorder nearby text.
+_MD_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
+# Characters that start Markdown or HTML. An underscore inside a word (exact_match) is plain text.
+_MD_SPECIAL = re.compile(r"[\\`*~\[\]|<&]|(?<![^\W_])_|_(?![^\W_])")
+# Where GitHub would make a link or notify someone: @name, #12, https:// and www.
+_MD_LINK = re.compile(r"[@#]|:(?=//)|(?<=www)\.", re.IGNORECASE)
+
+
+def _md_text(value: str) -> str:
+    """Show ``value`` as plain text in a pull request comment, whatever it contains.
+
+    Metric names can come from someone else's pull request, so they must not add table cells,
+    formatting, HTML, links or mentions. An invisible space after the character stops the links.
+    """
+    text = _MD_SPECIAL.sub(lambda m: f"&#{ord(m[0])};", _MD_CONTROL.sub(" ", value))
+    return _MD_LINK.sub(lambda m: m[0] if text[m.start() - 1 : m.start()] == "&" else m[0] + "&#8203;", text)
+
+
 def render_comparison_markdown(cmp: Comparison) -> str:
-    """Markdown comparison table, for pasting into a pull request or issue."""
-    conf = int(round(cmp.confidence * 100))
+    """Markdown comparison, for a pull request or issue. Same numbers and words as the text output."""
     lines = [
-        f"## Compare baseline {_md_cell(cmp.baseline_run)} -> current {_md_cell(cmp.current_run)}",
+        f"## Compare baseline {_md_text(cmp.baseline_run)} -> current {_md_text(cmp.current_run)}",
         "",
     ]
     if cmp.issues:
-        lines.append(
-            "**Incompatible**: showing aggregate deltas only, no paired statistics:"
-        )
-        lines += [f"- {_md_cell(i)}" for i in cmp.issues]
+        lines += ["**INCOMPATIBLE**: showing aggregate deltas only, no paired statistics:", ""]
+        lines += [f"- {_md_text(i)}" for i in cmp.issues]
         lines.append("")
     lines += [
-        f"| metric | baseline | current | difference | paired {conf}% interval | method | result |",
-        "| --- | ---: | ---: | ---: | ---: | --- | --- |",
+        f"| metric | baseline | current | delta | n | paired {cmp.confidence * 100:g}% CI | method | result |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
-    for mc in cmp.metrics:
-        ci = (
-            f"[{_fmt(mc.paired_ci_low)}, {_fmt(mc.paired_ci_high)}]"
-            if mc.paired_ci_low is not None
-            else "n/a"
-        )
-        delta = f"{mc.delta:+.4f}" if mc.delta is not None else "n/a"
+    for mc, (metric, b_mean, c_mean, delta, n, ci, result) in zip(
+        cmp.metrics, _comparison_rows(cmp), strict=True
+    ):
         lines.append(
-            f"| {_md_cell(mc.metric)} | {_fmt(mc.baseline_mean)} | {_fmt(mc.current_mean)} | "
-            f"{delta} | {ci} | {mc.paired_method or 'n/a'} | {mc.direction} |"
+            f"| {_md_text(metric)} | {b_mean} | {c_mean} | {delta} | {n} | {ci} | "
+            f"{mc.paired_method or 'n/a'} | {result} |"
         )
-    notes: list[str] = []
-    for mc in cmp.metrics:
-        if mc.current_n_errors != mc.baseline_n_errors:
-            notes.append(
-                f"{_md_cell(mc.metric)}: failed examples {mc.baseline_n_errors} -> "
-                f"{mc.current_n_errors}"
-            )
-    for mc in cmp.metrics:
-        if mc.paired_method == "exact-binary" and mc.mcnemar_p is not None:
-            notes.append(
-                f"{_md_cell(mc.metric)}: flips {mc.discordant_b} worse, {mc.discordant_c} better; "
-                f"McNemar exact p = {mc.mcnemar_p:.4g}"
-            )
-    if cmp.missing_in_current:
-        notes.append("missing in current: " + ", ".join(_md_cell(m) for m in cmp.missing_in_current))
-    if cmp.new_in_current:
-        notes.append("new in current: " + ", ".join(_md_cell(m) for m in cmp.new_in_current))
-    notes += [_md_cell(w) for w in cmp.warnings]
+    notes = _comparison_notes(cmp)
     if notes:
-        lines += [""] + [f"- {n}" for n in notes]
+        lines += ["", *(f"- {_md_text(note)}" for note in notes)]
+    if cmp.warnings:
+        lines += ["", "**Warnings**", "", *(f"- {_md_text(w)}" for w in cmp.warnings)]
     return "\n".join(lines)
 
 
