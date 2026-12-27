@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from osel.record import RunRecord
-from osel.report import render_run
+from osel.report import render_run, render_run_markdown, run_summary
 
 
 def _make_record(scores_by_metric: dict[str, list[float]]) -> RunRecord:
@@ -59,3 +61,24 @@ def test_render_run_leaves_non_binary_metric_unchanged() -> None:
     out = render_run(record)
     assert "0.5000" in out
     assert "[0.4000, 0.6000]" in out
+
+
+@pytest.mark.parametrize(
+    ("passed", "n", "mean", "interval"),
+    [
+        (0, 5, "0.000", "[0.000, 0.434]"),
+        (5, 5, "1.000", "[0.566, 1.000]"),
+        (1, 1, "1.000", "[0.207, 1.000]"),
+    ],
+)
+def test_render_run_wilson_interval_at_the_boundaries(passed, n, mean, interval) -> None:
+    record = _make_record({"exact_match": [1.0] * passed + [0.0] * (n - passed)})
+    row = next(line for line in render_run(record).splitlines() if "exact_match" in line)
+    assert row.split()[1] == mean
+    assert interval in row
+
+
+def test_markdown_report_and_summary_keep_the_bootstrap_interval() -> None:
+    record = _make_record({"exact_match": [1.0] * 8 + [0.0] * 2})
+    assert "| exact_match | 0.8000 | [0.7000, 0.9000] |" in render_run_markdown(record)
+    assert run_summary(record)["aggregates"]["exact_match"]["ci_low"] == pytest.approx(0.7)
