@@ -7,7 +7,7 @@ Versioning: see [policies/release.md](policies/release.md).
 
 ### Added
 - `osel compare BASELINE CURRENT --html FILE` also writes a self-contained HTML report (no JavaScript, no network requests) that can be read without osel. Model outputs and error messages are left out unless `--html-include-outputs` is given; `--html-max-examples N` caps the changed examples listed. New docs page **Share a comparison as HTML**.
-- `osel compare` now computes Cohen's `d_z` (`effect_size` in `--json`, `None` when paired-difference SD is 0) and prints an effect-size line in text output (#76).
+- `osel compare` prints Cohen's `d_z` (mean of current − baseline over its standard deviation), and `--json` has it as `effect_size`. It is `null`, with no text line, when fewer than two examples are paired (n < 2) or every paired difference is the same (#76, by @chenxiaokeng666-prog).
 
 ### Fixed
 - `osel run list` escapes control characters, such as a newline or ESC, in a stored run's name and date instead of printing them as they are (#160).

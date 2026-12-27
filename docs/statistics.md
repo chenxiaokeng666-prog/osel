@@ -93,7 +93,12 @@ The default is still `bootstrap`, so existing verdicts do not change. When a met
 
 ## Standardized effect size (`effect_size`)
 
-For compatible paired comparisons with at least two paired examples, `osel compare` computes Cohen's $d_z$ (the mean paired difference divided by the sample standard deviation of the paired differences). It is included as `effect_size` in `--json` output and printed as a line below the comparison table. When the standard deviation of paired differences is zero (or fewer than two examples are paired), `effect_size` is `null` (`None`) and the line is omitted.
+For compatible runs, `osel compare` computes Cohen's `d_z`: the mean paired difference divided by the sample standard deviation (n − 1) of those differences. It uses only the examples scored in both runs, like `delta` and the interval. It is `effect_size` in `--json` and a line below the table in text output.
+
+- **Sign:** the difference is current − baseline, as for `delta`. For a lower-is-better metric, a positive `d_z` is therefore a degradation.
+- **No value:** with fewer than two paired examples, or when every difference is the same (standard deviation 0), `effect_size` is `null` (`None`) and the line is omitted. That does not mean there is no effect.
+- **No uncertainty:** `d_z` is a point estimate. A large value from a few examples can still be noise, so read it next to the paired interval.
+- **Pass/fail metrics:** for 0/1 scores `d_z` contains nothing beyond the number of examples and how many changed each way. Labels such as "small" or "medium" are not a guide there. Report the change in pass rate, its interval and the flips instead.
 
 ## Checking multiple metrics
 
