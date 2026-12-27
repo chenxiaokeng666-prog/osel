@@ -6,12 +6,16 @@ on:
   pull_request:
     paths: ["website/**", "docs/**", "mkdocs.yml"]
 
+env:
+  NO_MKDOCS_2_WARNING: "1" # hides a notice that Material for MkDocs ends on 2027-05-05; it is not about our pages
+
 permissions:
   contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

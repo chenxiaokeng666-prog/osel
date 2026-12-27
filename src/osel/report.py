@@ -5,6 +5,8 @@ Text output never relies on colour: every status is spelled out as a word.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from typing import Any
 
@@ -64,15 +66,13 @@ def render_run(record: RunRecord) -> str:
     for name, agg in record.aggregates.items():
         wilson_iv = _wilson_for_metric(record, name)
         if wilson_iv is not None:
-            mean_str = _fmt(agg.get("mean"), digits=3)
             ci = f"[{_fmt(wilson_iv.low, digits=3)}, {_fmt(wilson_iv.high, digits=3)}]"
         else:
-            mean_str = _fmt(agg.get("mean"))
             ci = f"[{_fmt(agg.get('ci_low'))}, {_fmt(agg.get('ci_high'))}]"
         better = "higher" if agg.get("higher_is_better") else "lower"
         flag = "  (small n)" if agg.get("small_sample") else ""
         lines.append(
-            f"  {name:<16}{mean_str:>10}{ci:>22}{agg.get('n', 0):>7}"
+            f"  {name:<16}{_fmt(agg.get('mean')):>10}{ci:>22}{agg.get('n', 0):>7}"
             f"{agg.get('n_errors', 0):>8}  {better}{flag}"
         )
     failed = [e for e in record.examples if e.get("errors")]
@@ -115,6 +115,35 @@ def render_run_markdown(record: RunRecord) -> str:
     return "\n".join(lines)
 
 
+def render_run_csv(record: RunRecord) -> str:
+    """CSV report of a run with one row per example (id, metric scores, error count)."""
+    metric_names: list[str] = list(record.metrics.keys())
+    seen = set(metric_names)
+    for name in record.aggregates:
+        if name not in seen:
+            metric_names.append(name)
+            seen.add(name)
+    for example in record.examples:
+        for name in example.get("scores") or {}:
+            if name not in seen:
+                metric_names.append(name)
+                seen.add(name)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["id", *metric_names, "errors"])
+    for example in record.examples:
+        scores = example.get("scores") or {}
+        errors = example.get("errors") or []
+        row = [
+            example.get("id", ""),
+            *["" if scores.get(name) is None else scores[name] for name in metric_names],
+            len(errors),
+        ]
+        writer.writerow(row)
+    return buf.getvalue().removesuffix("\n")
+
+
 def render_comparison(cmp: Comparison) -> str:
     conf = int(round(cmp.confidence * 100))
     lines = [f"Compare baseline {cmp.baseline_run}  ->  current {cmp.current_run}"]
@@ -138,21 +167,36 @@ def render_comparison(cmp: Comparison) -> str:
         elif mc.ci_note is not None and mc.direction in ("improved", "degraded"):
             note = " (CI not informative)"
         delta = f"{mc.delta:+.4f}" if mc.delta is not None else "n/a"
+        # Show the means the delta was computed from, so every row adds up.
+        shared = mc.scored_sets_differ and mc.paired_n > 0
+        b_mean = mc.paired_baseline_mean if shared else mc.baseline_mean
+        c_mean = mc.paired_current_mean if shared else mc.current_mean
         lines.append(
-            f"  {mc.metric:<16}{_fmt(mc.baseline_mean):>10}{_fmt(mc.current_mean):>10}"
+            f"  {mc.metric:<16}{_fmt(b_mean):>10}{_fmt(c_mean):>10}"
             f"{delta:>10}{mc.paired_n:>7}{ci:>26}  {mc.direction.upper()}{note}"
         )
     for mc in cmp.metrics:
-        if mc.current_n_errors != mc.baseline_n_errors:
+        if mc.scored_sets_differ:
+            lines.append(
+                f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors}; "
+                f"compared on the {mc.paired_n} scored in both runs (each run's own mean: "
+                f"{_fmt(mc.baseline_mean)} over {mc.baseline_n} -> "
+                f"{_fmt(mc.current_mean)} over {mc.current_n})"
+            )
+        elif mc.current_n_errors != mc.baseline_n_errors:
             lines.append(
                 f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors} "
                 f"(scored {mc.baseline_n} -> {mc.current_n}; means use scored examples only)"
             )
     for mc in cmp.metrics:
         if mc.paired_method == "exact-binary" and mc.mcnemar_p is not None:
+            # b counts 1 -> 0 and c counts 0 -> 1; which of them is worse depends on the metric.
+            worse, better = mc.discordant_b, mc.discordant_c
+            if not mc.higher_is_better:
+                worse, better = better, worse
             lines.append(
                 f"  {mc.metric}: exact paired interval (Newcombe score); flips "
-                f"{mc.discordant_b} worse, {mc.discordant_c} better; McNemar exact p = {mc.mcnemar_p:.4g}"
+                f"{worse} worse, {better} better; McNemar exact p = {mc.mcnemar_p:.4g}"
             )
     if cmp.missing_in_current:
         lines.append(f"  missing in current: {', '.join(cmp.missing_in_current)}")
