@@ -11,7 +11,7 @@ description: "How osel compares two evaluation runs: paired bootstrap for graded
 |---|---|
 | Point estimate | Mean of per-example scores |
 | Spread | Sample standard deviation (n − 1) |
-| Run CI | Percentile bootstrap of the mean (default 1000 resamples, 95%, seeded) |
+| Run CI | Percentile bootstrap of the mean (default 1000 resamples, 95%, seeded). The text summary shows a [Wilson interval](#wilson-intervals-for-single-run-pass-rates) for 0/1 metrics |
 | Comparison delta and result | Mean per-example difference (current − baseline), over examples scored in both runs |
 | Comparison CI | Paired percentile bootstrap of the mean per-example difference (current − baseline), over examples scored in both runs |
 
@@ -77,9 +77,16 @@ The shared examples are not a random sample: a system often fails on its hardest
 
 **Up to 0.1.0a6**, `delta` and the label compared the two runs' own means. They could say "improved" while the interval was entirely on the worse side.
 
-## Wilson intervals for single-run pass rates (`osel run show`)
+## Wilson intervals for single-run pass rates
 
-When a metric's per-example scores in a run are all 0/1 (pass/fail), `osel run show` displays the pass rate together with its closed-form Wilson score interval (e.g. `0.800` with `[0.490, 0.943]` for 8/10 at 95% confidence) instead of the bootstrap interval. Non-binary (graded) metrics continue to display their bootstrap confidence interval unchanged.
+When every score of a metric in a run is 0 or 1, the text run summary shows the pass rate to 3 decimals with its closed-form Wilson score interval **instead of** the bootstrap interval, at the run's confidence level. For example, 8 of 10 shows `0.800` and `[0.490, 0.943]` at 95%. Unlike the bootstrap, it does not shrink to a single point when every example passes or fails: 5 of 5 gives `[0.566, 1.000]`.
+
+| Output | Interval for a 0/1 metric |
+|---|---|
+| `osel run show`, `osel eval run`, `osel import ...`, `osel report --format text` | Wilson |
+| `osel report --format markdown`, every `--json` output, `osel report --format json`, the saved run file | Bootstrap, as before |
+
+The rule looks at the scores, not at the metric's name, so a graded metric whose scores all happen to be 0 or 1 in a run is shown this way too. Other metrics keep the bootstrap interval everywhere. `osel compare` and `osel check` are not affected.
 
 ## Exact intervals for pass/fail metrics (`--paired-method auto`)
 
