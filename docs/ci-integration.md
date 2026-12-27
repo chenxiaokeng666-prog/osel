@@ -76,10 +76,10 @@ A PR can change the evaluation config or your system code, and osel will execute
 
 ## Markdown comparison for pull request comments
 
-`osel compare BASELINE CURRENT --format markdown` prints a Markdown table (metric, baseline, current, difference, paired interval, method, result) that can be pasted into a pull request comment:
+`osel compare BASELINE CURRENT --format markdown` prints the comparison as a Markdown table that can be pasted into a pull request comment. It has the same numbers, result labels such as `DEGRADED (CI includes 0)`, notes and warnings as the text output, plus the method of each interval:
 
 ```bash
 osel compare evals/baseline.json current.json --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
-`--json` output is unchanged, and the default text output stays the same.
+Metric names are shown as plain text: they cannot add formatting, links or mentions to the comment. `--format` and `--json` cannot be combined.
