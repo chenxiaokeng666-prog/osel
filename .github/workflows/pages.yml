@@ -10,6 +10,9 @@ on:
     paths: ["website/**", "docs/**", "mkdocs.yml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
+env:
+  NO_MKDOCS_2_WARNING: "1" # hides a notice that Material for MkDocs ends on 2027-05-05; it is not about our pages
+
 permissions:
   contents: read
 
@@ -20,6 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: pages
@@ -52,6 +56,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
