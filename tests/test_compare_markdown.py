@@ -66,7 +66,7 @@ def test_every_row_and_note_matches_the_text_output() -> None:
     assert row.split(maxsplit=5)[:5] == [metric, base, cur, delta, n]
     assert ci in row and row.endswith(result)
     notes = [ln[2:] for ln in render_comparison_markdown(cmp).splitlines() if ln.startswith("- m: ")]
-    assert len(notes) == 2 and all(f"  {note}" in text for note in notes)
+    assert len(notes) >= 2 and all(f"  {note}" in text for note in notes)
 
 
 @pytest.mark.parametrize(

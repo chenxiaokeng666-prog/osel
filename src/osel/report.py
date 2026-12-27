@@ -157,19 +157,19 @@ def _comparison_rows(cmp: Comparison) -> list[tuple[str, str, str, str, str, str
 
 
 def _comparison_notes(cmp: Comparison) -> list[str]:
-    """The lines below the table: failed examples, flips, and metrics in only one run."""
-    notes: list[str] = []
+    """The lines below the table: failed examples, flips, and metrics in only one run. Indented for text output."""
+    lines: list[str] = []
     for mc in cmp.metrics:
         if mc.scored_sets_differ:
-            notes.append(
-                f"{mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors}; "
+            lines.append(
+                f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors}; "
                 f"compared on the {mc.paired_n} scored in both runs (each run's own mean: "
                 f"{_fmt(mc.baseline_mean)} over {mc.baseline_n} -> "
                 f"{_fmt(mc.current_mean)} over {mc.current_n})"
             )
         elif mc.current_n_errors != mc.baseline_n_errors:
-            notes.append(
-                f"{mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors} "
+            lines.append(
+                f"  {mc.metric}: failed examples {mc.baseline_n_errors} -> {mc.current_n_errors} "
                 f"(scored {mc.baseline_n} -> {mc.current_n}; means use scored examples only)"
             )
     for mc in cmp.metrics:
@@ -178,15 +178,15 @@ def _comparison_notes(cmp: Comparison) -> list[str]:
             worse, better = mc.discordant_b, mc.discordant_c
             if not mc.higher_is_better:
                 worse, better = better, worse
-            notes.append(
-                f"{mc.metric}: exact paired interval (Newcombe score); flips "
+            lines.append(
+                f"  {mc.metric}: exact paired interval (Newcombe score); flips "
                 f"{worse} worse, {better} better; McNemar exact p = {mc.mcnemar_p:.4g}"
             )
     if cmp.missing_in_current:
-        notes.append(f"missing in current: {', '.join(cmp.missing_in_current)}")
+        lines.append(f"  missing in current: {', '.join(cmp.missing_in_current)}")
     if cmp.new_in_current:
-        notes.append(f"new in current: {', '.join(cmp.new_in_current)}")
-    return notes
+        lines.append(f"  new in current: {', '.join(cmp.new_in_current)}")
+    return lines
 
 
 def render_comparison(cmp: Comparison) -> str:
@@ -202,7 +202,7 @@ def render_comparison(cmp: Comparison) -> str:
     ]
     for metric, b_mean, c_mean, delta, n, ci, result in _comparison_rows(cmp):
         lines.append(f"  {metric:<16}{b_mean:>10}{c_mean:>10}{delta:>10}{n:>7}{ci:>26}  {result}")
-    lines += [f"  {note}" for note in _comparison_notes(cmp)]
+    lines += _comparison_notes(cmp)
     if cmp.warnings:
         lines += ["", "  warnings:"] + [f"    - {w}" for w in cmp.warnings]
     return "\n".join(lines)
@@ -249,7 +249,7 @@ def render_comparison_markdown(cmp: Comparison) -> str:
         )
     notes = _comparison_notes(cmp)
     if notes:
-        lines += ["", *(f"- {_md_text(note)}" for note in notes)]
+        lines += ["", *(f"- {_md_text(note.strip())}" for note in notes)]
     if cmp.warnings:
         lines += ["", "**Warnings**", "", *(f"- {_md_text(w)}" for w in cmp.warnings)]
     return "\n".join(lines)
