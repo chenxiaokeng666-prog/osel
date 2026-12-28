@@ -84,12 +84,21 @@ The default paired interval is a percentile bootstrap. For **pass/fail metrics**
 With `--paired-method auto` (`compare_runs(..., paired_method="auto")` in Python), osel uses an exact method for those metrics and keeps the bootstrap for graded ones:
 
 - **Interval:** Newcombe's hybrid score interval for the difference of paired proportions (Newcombe 1998, *Statistics in Medicine* 17:2635–2650, method 10). It is closed form and does not depend on the seed. In the same simulation its coverage was 0.94–1.00 at every n from 10 to 200. It is conservative, and therefore wider, at small n.
-- **Exact McNemar p-value:** computed from the discordant pairs. *b* counts examples that went from pass to fail and *c* those that went from fail to pass. Under "no change", b ~ Binomial(b + c, ½) (McNemar 1947). It is reported next to the interval. The decision (`ci_excludes_zero`, `--require-ci`) uses the interval.
+- **Exact McNemar p-value:** computed from the discordant pairs. *b* counts examples that went from pass to fail and *c* those that went from fail to pass. Under "no change", b ~ Binomial(b + c, ½) (McNemar 1947). It is reported next to the interval. With too few discordant pairs the p-value cannot be below `1 − confidence`, whatever the split. At 95% confidence that is 5 or fewer (4 at 90%, 7 at 99%), so `compare` warns when at least one question changed but fewer than needed. The warning is about the p-value only: the Newcombe interval is a different calculation and can still exclude 0, for example with 5 of 40 examples worse and none better. The decision (`ci_excludes_zero`, `--require-ci`) uses the interval.
 - **Output:** the comparison records `paired_method` (`bootstrap` or `exact-binary`), `discordant_b`, `discordant_c` and `mcnemar_p` for each metric.
 
 Assumptions: examples are independent, with no clustered items and one prediction per example. A small sample still gives a wide interval, and osel still warns about it. This method has **not yet been independently reviewed**.
 
 The default is still `bootstrap`, so existing verdicts do not change. When a metric is pass/fail and the bootstrap is in use, `osel compare` adds a warning suggesting `--paired-method auto`. A future release may make `auto` the default. That change will be announced in the changelog first.
+
+## Standardized effect size (`effect_size`)
+
+For compatible runs, `osel compare` computes Cohen's `d_z`: the mean paired difference divided by the sample standard deviation (n − 1) of those differences. It uses only the examples scored in both runs, like `delta` and the interval. It is `effect_size` in `--json` a line below the table in text output, and a sentence in the HTML report.
+
+- **Sign:** the difference is current − baseline, as for `delta`. For a lower-is-better metric, a positive `d_z` is therefore a degradation.
+- **No value:** with fewer than two paired examples, or when every difference is the same (standard deviation 0), `effect_size` is `null` (`None`) and the line is omitted. That does not mean there is no effect.
+- **No uncertainty:** `d_z` is a point estimate. A large value from a few examples can still be noise, so read it next to the paired interval.
+- **Pass/fail metrics:** for 0/1 scores `d_z` contains nothing beyond the number of examples and how many changed each way. Labels such as "small" or "medium" are not a guide there. Report the change in pass rate, its interval and the flips instead.
 
 ## Checking multiple metrics
 
