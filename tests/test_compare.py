@@ -252,7 +252,8 @@ def test_effect_size_is_none_for_one_paired_example() -> None:
 def test_effect_size_uses_only_examples_scored_in_both_runs() -> None:
     shared_b, shared_c = {"e0": 0.0, "e1": 0.0, "e2": 1.0}, {"e0": 1.0, "e1": 0.0, "e2": 1.0}
     alone = compare_runs(_scored("b", shared_b), _scored("c", shared_c)).metrics[0]
-    extra = compare_runs(_scored("b", {**shared_b, "e3": 1.0}), _scored("c", {**shared_c, "e4": 0.0})).metrics[0]
+    more_b, more_c = {**shared_b, "e3": 1.0}, {**shared_c, "e4": 0.0}
+    extra = compare_runs(_scored("b", more_b), _scored("c", more_c)).metrics[0]
     assert extra.scored_sets_differ and extra.paired_n == 3
     assert alone.effect_size == extra.effect_size == pytest.approx((1 / 3) / (1 / 3) ** 0.5)
 
