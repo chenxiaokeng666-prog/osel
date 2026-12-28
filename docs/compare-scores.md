@@ -120,6 +120,7 @@ It prints a line naming the two runs, then:
 ```text
   metric            baseline   current     delta      n             paired 95% CI  result
   score               0.7750    0.7333   -0.0417    120         [-0.1038, 0.0197]  DEGRADED (CI includes 0)
+  score: effect size d_z = -0.127
   score: exact paired interval (Newcombe score); flips 9 worse, 4 better; McNemar exact p = 0.2668
 ```
 
