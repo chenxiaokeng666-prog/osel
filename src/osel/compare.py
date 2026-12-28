@@ -151,7 +151,7 @@ def _comparison_warnings(results: list[MetricComparison], confidence: float) -> 
             if 0 < changed < needed:
                 out.append(
                     f"metric {mc.metric!r}: only {changed} question{'s' if changed != 1 else ''} changed "
-                    f"between runs; at least {needed} are needed for p < {1 - confidence:.4g}"
+                    f"between runs; at least {needed} are needed for McNemar p < {1 - confidence:.4g}"
                 )
             if 0 < mc.paired_n < stats.SMALL_SAMPLE:
                 out.append(
