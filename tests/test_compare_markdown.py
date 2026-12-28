@@ -55,15 +55,17 @@ def test_uses_the_shared_means_when_the_scored_sets_differ() -> None:
 def test_flips_follow_the_metric_direction(higher: bool, flips: str) -> None:
     base = _run("b", [1.0, 1.0, 1.0, 0.0, 0.0], higher=higher)
     cur = _run("c", [0.0, 0.0, 0.0, 1.0, 0.0], higher=higher)
-    assert f"flips {flips}; McNemar" in render_comparison_markdown(compare_runs(base, cur, paired_method="auto"))
+    out = render_comparison_markdown(compare_runs(base, cur, paired_method="auto"))
+    assert f"flips {flips}; McNemar" in out
 
 
 def test_every_row_and_note_matches_the_text_output() -> None:
-    cmp = compare_runs(_run("b", [1.0, 1.0, 0.0, None]), _run("c", [0.0, 1.0, 1.0, 1.0]), paired_method="auto")
+    base, cur = _run("b", [1.0, 1.0, 0.0, None]), _run("c", [0.0, 1.0, 1.0, 1.0])
+    cmp = compare_runs(base, cur, paired_method="auto")
     text = render_comparison(cmp)
-    metric, base, cur, delta, n, ci, _, result = _cells(cmp)
+    metric, b_mean, c_mean, delta, n, ci, _, result = _cells(cmp)
     row = next(line for line in text.splitlines() if line.startswith("  m  "))
-    assert row.split(maxsplit=5)[:5] == [metric, base, cur, delta, n]
+    assert row.split(maxsplit=5)[:5] == [metric, b_mean, c_mean, delta, n]
     assert ci in row and row.endswith(result)
     notes = [ln[2:] for ln in render_comparison_markdown(cmp).splitlines() if ln.startswith("- m: ")]
     assert len(notes) >= 2 and all(f"  {note}" in text for note in notes)

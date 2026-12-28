@@ -151,7 +151,10 @@ def _comparison_rows(cmp: Comparison) -> list[tuple[str, str, str, str, str, str
         b_mean = mc.paired_baseline_mean if shared else mc.baseline_mean
         c_mean = mc.paired_current_mean if shared else mc.current_mean
         rows.append(
-            (mc.metric, _fmt(b_mean), _fmt(c_mean), delta, str(mc.paired_n), ci, mc.direction.upper() + note)
+            (
+                mc.metric, _fmt(b_mean), _fmt(c_mean), delta, str(mc.paired_n), ci,
+                mc.direction.upper() + note,
+            )
         )
     return rows
 
@@ -213,7 +216,7 @@ _MD_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u
 # Characters that start Markdown or HTML. An underscore inside a word (exact_match) is plain text.
 _MD_SPECIAL = re.compile(r"[\\`*~\[\]|<&]|(?<![^\W_])_|_(?![^\W_])")
 # Where GitHub would make a link or notify someone: @name, #12, https:// and www.
-_MD_LINK = re.compile(r"[@#]|:(?=//)|(?<=www)\.", re.IGNORECASE)
+_MD_LINK = re.compile(r"@|(?<!&)#|:(?=//)|(?<=www)\.", re.IGNORECASE)
 
 
 def _md_text(value: str) -> str:
@@ -223,7 +226,7 @@ def _md_text(value: str) -> str:
     formatting, HTML, links or mentions. An invisible space after the character stops the links.
     """
     text = _MD_SPECIAL.sub(lambda m: f"&#{ord(m[0])};", _MD_CONTROL.sub(" ", value))
-    return _MD_LINK.sub(lambda m: m[0] if text[m.start() - 1 : m.start()] == "&" else m[0] + "&#8203;", text)
+    return _MD_LINK.sub(r"\g<0>&#8203;", text)
 
 
 def render_comparison_markdown(cmp: Comparison) -> str:
