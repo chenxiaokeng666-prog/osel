@@ -35,8 +35,8 @@ osel check --baseline v1.json --current v2.json --max-drop exact_match=0.02 --re
 
 ```text
   metric                mean                95% CI      n  errors  better
-  exact_match         0.8000      [0.7333, 0.8600]    150       0  higher      <- full, prompt v1
-  exact_match         0.7333      [0.6533, 0.8067]    150       0  higher      <- full, prompt v2
+  exact_match         0.8000        [0.729, 0.856]    150       0  higher      <- full, prompt v1
+  exact_match         0.7333        [0.657, 0.798]    150       0  higher      <- full, prompt v2
 ```
 
 **full/ (150 tickets):**
@@ -92,7 +92,7 @@ So the two gates answer different questions:
 - On 30 tickets the net change is 2 tickets. The interval, −20 to +6.7 points, includes zero: this
   data **cannot tell** a regression from noise. That is not evidence that v2 is fine.
   `--require-ci` passing the pilot is a statement about evidence, not about quality.
-- The separate per-run intervals overlap even on `full/` (0.7333–0.8600 vs 0.6533–0.8067). The
+- The separate per-run intervals overlap even on `full/` (0.729–0.856 vs 0.657–0.798). The
   paired interval is narrower because both prompts were scored on the same tickets; see
   [docs/tutorial-paired-ci.md](../../../docs/tutorial-paired-ci.md).
 - osel warns below 30 scored examples. 30 is a floor for the warning, not a recommendation.

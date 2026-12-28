@@ -909,7 +909,7 @@ def test_true_and_false_in_a_csv_are_shown_as_1_and_0(tmp_path, capsys):
     p = _file(tmp_path, "id,score\na,True\nb,False\nc,True\nd,True\n")
     assert main(["--store", str(tmp_path / "store"), "import", "scores", str(p)]) == 0
     out = capsys.readouterr().out
-    assert "true/false or pass/fail read as 1/0" in out and "0.750 " in out
+    assert "true/false or pass/fail read as 1/0" in out and "0.7500" in out
 
 
 @pytest.mark.parametrize(

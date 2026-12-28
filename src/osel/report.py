@@ -66,15 +66,13 @@ def render_run(record: RunRecord) -> str:
     for name, agg in record.aggregates.items():
         wilson_iv = _wilson_for_metric(record, name)
         if wilson_iv is not None:
-            mean_str = _fmt(agg.get("mean"), digits=3)
             ci = f"[{_fmt(wilson_iv.low, digits=3)}, {_fmt(wilson_iv.high, digits=3)}]"
         else:
-            mean_str = _fmt(agg.get("mean"))
             ci = f"[{_fmt(agg.get('ci_low'))}, {_fmt(agg.get('ci_high'))}]"
         better = "higher" if agg.get("higher_is_better") else "lower"
         flag = "  (small n)" if agg.get("small_sample") else ""
         lines.append(
-            f"  {name:<16}{mean_str:>10}{ci:>22}{agg.get('n', 0):>7}"
+            f"  {name:<16}{_fmt(agg.get('mean')):>10}{ci:>22}{agg.get('n', 0):>7}"
             f"{agg.get('n_errors', 0):>8}  {better}{flag}"
         )
     failed = [e for e in record.examples if e.get("errors")]

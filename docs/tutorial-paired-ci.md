@@ -28,13 +28,13 @@ osel eval run config_v2.yaml --output v2.json
 
 ```text
   metric                mean                95% CI      n  errors  better
-  exact_match         0.7000      [0.6350, 0.7600]    200       0  higher      (v1)
-  exact_match         0.7500      [0.6900, 0.8050]    200       0  higher      (v2)
+  exact_match         0.7000        [0.633, 0.759]    200       0  higher      (v1)
+  exact_match         0.7500        [0.686, 0.805]    200       0  higher      (v2)
 ```
 
 ## The common mistake: comparing the two intervals
 
-v1's interval goes up to 0.760 and v2's starts at 0.690. **They overlap**, so it's tempting to conclude "the difference could be noise."
+v1's interval goes up to 0.759 and v2's starts at 0.686. **They overlap**, so it's tempting to conclude "the difference could be noise."
 
 That reasoning throws information away. Each interval describes how uncertain a score is *across different possible test sets*, mostly because some examples are hard and some are easy. But both models were tested on **the same** examples. The hard examples are hard for both, so that source of uncertainty mostly cancels when you look at the *difference* example by example.
 

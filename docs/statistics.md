@@ -79,12 +79,13 @@ The shared examples are not a random sample: a system often fails on its hardest
 
 ## Wilson intervals for single-run pass rates
 
-When every score of a metric in a run is 0 or 1, the text run summary shows the pass rate to 3 decimals with its closed-form Wilson score interval **instead of** the bootstrap interval, at the run's confidence level. For example, 8 of 10 shows `0.800` and `[0.490, 0.943]` at 95%. Unlike the bootstrap, it does not shrink to a single point when every example passes or fails: 5 of 5 gives `[0.566, 1.000]`.
+When every score of a metric in a run is 0 or 1, the text run summary shows the closed-form Wilson score interval **instead of** the bootstrap interval, to 3 decimals and at the run's confidence level. For example, 8 of 10 shows `0.8000` and `[0.490, 0.943]` at 95%. Unlike the bootstrap, it does not shrink to a single point when every example passes or fails: 5 of 5 gives `[0.566, 1.000]`.
 
 | Output | Interval for a 0/1 metric |
 |---|---|
-| `osel run show`, `osel eval run`, `osel import ...`, `osel report --format text` | Wilson |
+| `osel run show`, `osel eval run`, `osel report --format text`, `osel import scores` and the other `osel import` commands | Wilson |
 | `osel report --format markdown`, every `--json` output, `osel report --format json`, the saved run file | Bootstrap, as before |
+| `osel report --format csv` | None: it lists per-example scores, as before |
 
 The rule looks at the scores, not at the metric's name, so a graded metric whose scores all happen to be 0 or 1 in a run is shown this way too. Other metrics keep the bootstrap interval everywhere. `osel compare` and `osel check` are not affected.
 

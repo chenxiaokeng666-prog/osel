@@ -52,7 +52,7 @@ def _make_record(scores_by_metric: dict[str, list[float]]) -> RunRecord:
 def test_render_run_shows_wilson_interval_for_binary_metric() -> None:
     record = _make_record({"exact_match": [1.0] * 8 + [0.0] * 2})
     out = render_run(record)
-    assert "0.800" in out
+    assert "0.8000" in out
     assert "[0.490, 0.943]" in out
 
 
@@ -66,9 +66,9 @@ def test_render_run_leaves_non_binary_metric_unchanged() -> None:
 @pytest.mark.parametrize(
     ("passed", "n", "mean", "interval"),
     [
-        (0, 5, "0.000", "[0.000, 0.434]"),
-        (5, 5, "1.000", "[0.566, 1.000]"),
-        (1, 1, "1.000", "[0.207, 1.000]"),
+        (0, 5, "0.0000", "[0.000, 0.434]"),
+        (5, 5, "1.0000", "[0.566, 1.000]"),
+        (1, 1, "1.0000", "[0.207, 1.000]"),
     ],
 )
 def test_render_run_wilson_interval_at_the_boundaries(passed, n, mean, interval) -> None:
