@@ -160,7 +160,7 @@ def _comparison_rows(cmp: Comparison) -> list[tuple[str, str, str, str, str, str
 
 
 def _comparison_notes(cmp: Comparison) -> list[str]:
-    """The lines below the table: failed examples, flips, and metrics in only one run. Indented for text output."""
+    """The lines below the table: failed examples, flips, and metrics in only one run, indented."""
     lines: list[str] = []
     for mc in cmp.metrics:
         if mc.scored_sets_differ:
@@ -239,8 +239,9 @@ def render_comparison_markdown(cmp: Comparison) -> str:
         lines += ["**INCOMPATIBLE**: showing aggregate deltas only, no paired statistics:", ""]
         lines += [f"- {_md_text(i)}" for i in cmp.issues]
         lines.append("")
+    ci_label = f"paired {cmp.confidence * 100:g}% CI"
     lines += [
-        f"| metric | baseline | current | delta | n | paired {cmp.confidence * 100:g}% CI | method | result |",
+        f"| metric | baseline | current | delta | n | {ci_label} | method | result |",
         "| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for mc, (metric, b_mean, c_mean, delta, n, ci, result) in zip(
