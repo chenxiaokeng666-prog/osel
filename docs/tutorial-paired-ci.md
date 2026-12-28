@@ -47,6 +47,7 @@ osel compare v1.json v2.json
 ```text
   metric            baseline   current     delta      n             paired 95% CI  result
   exact_match         0.7000    0.7500   +0.0500    200          [0.0150, 0.0900]  IMPROVED
+  exact_match: effect size d_z = +0.192
 ```
 
 For each of the 200 examples, osel computes *v2's score minus v1's score*. That gives +1 on 12 examples, −1 on 2, and 0 on the other 186. It then bootstraps the mean of those differences. The interval **[+0.015, +0.090] excludes 0**: at 95% confidence, v2 really is better on this kind of data.

@@ -146,6 +146,7 @@ The same commands work. osel then uses a bootstrap interval, and there are no fl
 ```text
   metric            baseline   current     delta      n             paired 95% CI  result
   score               0.6375    0.6508   +0.0133    120         [-0.0085, 0.0333]  IMPROVED (CI includes 0)
+  score: effect size d_z = +0.111
 ```
 
 ## If something goes wrong

@@ -271,3 +271,9 @@ def test_effect_size_ignores_rounding_error_in_equal_differences() -> None:
     cur = {k: v + 0.1 for k, v in base.items()}
     assert len({cur[k] - base[k] for k in base}) > 1  # equal on paper, not in floating point
     assert compare_runs(_scored("b", base), _scored("c", cur)).metrics[0].effect_size is None
+
+
+def test_effect_size_does_not_overflow_for_huge_scores() -> None:
+    b = _scored("b", {"e0": 0.0, "e1": 0.0, "e2": 0.0, "e3": 0.0})
+    c = _scored("c", {"e0": 1e200, "e1": 2e200, "e2": 3e200, "e3": 2e200})
+    assert compare_runs(b, c).metrics[0].effect_size == pytest.approx(6**0.5)

@@ -99,9 +99,9 @@ def _cohens_dz(baseline: list[float], current: list[float]) -> float | None:
     if len(baseline) != len(current) or len(baseline) < 2:
         return None
     diffs = [c - b for b, c in zip(baseline, current, strict=True)]
-    mean_diff = sum(diffs) / len(diffs)
-    var = sum((d - mean_diff) ** 2 for d in diffs) / (len(diffs) - 1)
-    sd = math.sqrt(var)
+    mean_diff = math.fsum(diffs) / len(diffs)
+    # hypot does not overflow when squaring large scores would.
+    sd = math.hypot(*(d - mean_diff for d in diffs)) / math.sqrt(len(diffs) - 1)
     scale = max(1.0, *(abs(v) for v in (*baseline, *current)))
     if sd <= EPS * scale:
         return None

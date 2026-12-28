@@ -44,6 +44,7 @@ osel check --baseline v1.json --current v2.json --max-drop exact_match=0.02 --re
 ```text
   metric            baseline   current     delta      n             paired 95% CI  result
   exact_match         0.8000    0.7333   -0.0667    150        [-0.1267, -0.0133]  DEGRADED
+  exact_match: effect size d_z = -0.185
 
 CHECK FAILED: 1 regression(s)
   - exact_match: mean degraded by 0.0666667 (allowed 0.02)
@@ -58,6 +59,7 @@ exit 1                                   <- with --require-ci
 ```text
   metric            baseline   current     delta      n             paired 95% CI  result
   exact_match         0.8000    0.7333   -0.0667     30         [-0.2000, 0.0667]  DEGRADED (CI includes 0)
+  exact_match: effect size d_z = -0.183
 
 CHECK FAILED: 1 regression(s)
   - exact_match: mean degraded by 0.0666667 (allowed 0.02)
