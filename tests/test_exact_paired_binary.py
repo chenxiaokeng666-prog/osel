@@ -261,7 +261,8 @@ def test_warns_when_five_or_fewer_questions_changed() -> None:
     mc = cmp.metrics[0]
     assert (mc.discordant_b, mc.discordant_c) == (5, 0)
     assert _few_changed(cmp.warnings) == [
-        "metric 'exact_match': only 5 questions changed between runs; at least 6 are needed for McNemar p < 0.05"
+        "metric 'exact_match': only 5 questions changed between runs; "
+        "at least 6 are needed for McNemar p < 0.05"
     ]
     b, c = _flips(2, 3)
     assert _few_changed(compare_runs(b, c, paired_method="auto").warnings)
@@ -286,7 +287,8 @@ def test_few_changed_warning_is_singular_for_one_change() -> None:
     b, c = _flips(1, 0)
     warnings = compare_runs(b, c, paired_method="auto").warnings
     assert (
-        "metric 'exact_match': only 1 question changed between runs; at least 6 are needed for McNemar p < 0.05"
+        "metric 'exact_match': only 1 question changed between runs; "
+        "at least 6 are needed for McNemar p < 0.05"
         in warnings
     )
 
