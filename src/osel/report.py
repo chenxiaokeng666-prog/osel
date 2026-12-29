@@ -218,18 +218,27 @@ def render_comparison(cmp: Comparison) -> str:
 _MD_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
 # Characters that start Markdown or HTML. An underscore inside a word (exact_match) is plain text.
 _MD_SPECIAL = re.compile(r"[\\`*~\[\]|<&]|(?<![^\W_])_|_(?![^\W_])")
-# Where GitHub would make a link or notify someone: @name, #12, https:// and www.
-_MD_LINK = re.compile(r"@|(?<!&)#|:(?=//)|(?<=www)\.", re.IGNORECASE)
+# Where GitHub would make a link, notify someone or show an emoji: @name, #12, GH-12, https://, www.,
+# issue URLs, advisory ids (CVE-, GHSA-) and :name:. Commit hashes still link, within the same repository.
+_MD_LINK = re.compile(
+    r"@|(?<!&)#|:(?=//|[\w+-]+:)|www(?=\.)|github(?=\.com)|(?:issues|pull|discussions)(?=/\d)"
+    r"|(?<![^\W_])(?:gh(?=-\d)|(?:cve|ghsa)(?=-))",
+    re.IGNORECASE,
+)
+# A quote or list marker at the start of the text.
+_MD_BLOCK = re.compile(r"\s*(?:[>+-]|\d+[.)])")
 
 
 def _md_text(value: str) -> str:
     """Show ``value`` as plain text in a pull request comment, whatever it contains.
 
     Metric names can come from someone else's pull request, so they must not add table cells,
-    formatting, HTML, links or mentions. An invisible space after the character stops the links.
+    formatting, math, HTML, links to other sites or mentions. An invisible space (``&#8203;``) stops
+    the links. ``$`` needs its own element, because GitHub reads ``&#36;`` as the start of math too.
     """
     text = _MD_SPECIAL.sub(lambda m: f"&#{ord(m[0])};", _MD_CONTROL.sub(" ", value))
-    return _MD_LINK.sub(r"\g<0>&#8203;", text)
+    text = _MD_LINK.sub(r"\g<0>&#8203;", text).replace("$", "<span>$</span>")
+    return "&#8203;" + text if _MD_BLOCK.match(value) else text
 
 
 def render_comparison_markdown(cmp: Comparison) -> str:

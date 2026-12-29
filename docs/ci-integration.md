@@ -82,4 +82,4 @@ A PR can change the evaluation config or your system code, and osel will execute
 osel compare evals/baseline.json current.json --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
-Metric names are shown as plain text: they cannot add formatting, links or mentions to the comment. `--format` and `--json` cannot be combined.
+Metric names are shown as plain text: they cannot add formatting, mentions or links to other sites. GitHub may still link a name that contains a commit hash from the same repository. `--format` and `--json` cannot be combined.
