@@ -1,0 +1,67 @@
+benchmark,n_questions,n_models,rank,model,accuracy,gap_to_top_pts,p_vs_top,diff_low,diff_high,tied_with_top
+matharena_aime_2025,30,66,1,GPT-5.2 (high),1.0,0.0,1.0,0.0,0.0,True
+matharena_aime_2025,30,66,2,GPT-5.2 (xhigh),1.0,0.0,1.0,-0.1135,0.1135,True
+matharena_aime_2025,30,66,3,DeepSeek-v3.2 (Think),0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,4,DeepSeek-v3.2-Speciale,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,5,GLM 4.5,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,6,GLM 4.7,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,7,GLM 5,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,8,GPT-5 (high),0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,9,Gemini 3 Flash,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,10,Grok 4,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,11,Step 3.5 Flash,0.9667,3.33,1.0,-0.0834,0.1667,True
+matharena_aime_2025,30,66,12,DeepSeek-R1-0528,0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,13,DeepSeek-v3.1 (Think),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,14,DeepSeek-v3.2-Exp (Think),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,15,GLM 4.6,0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,16,GPT OSS 120B (high),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,17,GPT-5-mini (high),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,18,Gemini 2.5 Pro,0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,19,Gemini 3 Pro (preview),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,20,Grok 4 Fast R,0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,21,Kimi K2.5 (Think),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,22,o3-mini (high),0.9333,6.67,0.5,-0.0567,0.2132,True
+matharena_aime_2025,30,66,23,Claude-Sonnet-4.5 (Think),0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,24,GLM 4.5 Air,0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,25,GPT-5.1 (high),0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,26,Grok 4.1 Fast (Reasoning),0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,27,Kimi K2 Thinking,0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,28,o3 (high),0.9,10.0,0.25,-0.031,0.2562,True
+matharena_aime_2025,30,66,29,GPT OSS 20B (high),0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,30,GPT-5-nano (high),0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,31,Gemini 2.5 Pro (05-06),0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,32,Grok 3 Mini (high),0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,33,QED-Nano,0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,34,o4-mini (medium),0.8667,13.33,0.125,-0.0057,0.2968,True
+matharena_aime_2025,30,66,35,DeepSeek-R1,0.8333,16.67,0.0625,0.0197,0.3356,True
+matharena_aime_2025,30,66,36,K2-Think,0.8333,16.67,0.0625,0.0197,0.3356,True
+matharena_aime_2025,30,66,37,Phi-4-reasoning-plus,0.8333,16.67,0.0625,0.0197,0.3356,True
+matharena_aime_2025,30,66,38,o4-mini (high),0.8333,16.67,0.0625,0.0197,0.3356,True
+matharena_aime_2025,30,66,39,Qwen3-235B-A22B,0.8,20.0,0.03125,0.0454,0.3731,False
+matharena_aime_2025,30,66,40,Qwen3-30B-A3B,0.8,20.0,0.03125,0.0454,0.3731,False
+matharena_aime_2025,30,66,41,o1 (medium),0.8,20.0,0.03125,0.0454,0.3731,False
+matharena_aime_2025,30,66,42,o3-mini (medium),0.7667,23.33,0.015625,0.0715,0.4093,False
+matharena_aime_2025,30,66,43,Gemini 2.5 Flash (Thinking),0.7,30.0,0.003906,0.1249,0.4788,False
+matharena_aime_2025,30,66,44,Claude-Opus-4.0 (Think),0.6667,33.33,0.001953,0.1523,0.5122,False
+matharena_aime_2025,30,66,45,DeepSeek-R1-Distill-32B,0.6333,36.67,0.000977,0.1802,0.5449,False
+matharena_aime_2025,30,66,46,s1.1-32B,0.6333,36.67,0.000977,0.1802,0.5449,False
+matharena_aime_2025,30,66,47,Grok 3 Mini (low),0.6,40.0,0.000488,0.2086,0.5768,False
+matharena_aime_2025,30,66,48,OpenThinker-32B,0.6,40.0,0.000488,0.2086,0.5768,False
+matharena_aime_2025,30,66,49,QwQ-32B,0.6,40.0,0.000488,0.2086,0.5768,False
+matharena_aime_2025,30,66,50,gemini-2.0-flash-thinking,0.6,40.0,0.000488,0.2086,0.5768,False
+matharena_aime_2025,30,66,51,o4-mini (low),0.6,40.0,0.000488,0.2086,0.5768,False
+matharena_aime_2025,30,66,52,DeepSeek-R1-Distill-14B,0.5667,43.33,0.000244,0.2375,0.608,False
+matharena_aime_2025,30,66,53,DeepSeek-R1-Distill-70B,0.5667,43.33,0.000244,0.2375,0.608,False
+matharena_aime_2025,30,66,54,LIMO,0.5667,43.33,0.000244,0.2375,0.608,False
+matharena_aime_2025,30,66,55,GPT-5-nano (low),0.5,50.0,6.1e-05,0.2969,0.6685,False
+matharena_aime_2025,30,66,56,Claude-3.7-Sonnet (Think),0.4667,53.33,3.1e-05,0.3273,0.6977,False
+matharena_aime_2025,30,66,57,DeepSeek-V3-03-24,0.4667,53.33,3.1e-05,0.3273,0.6977,False
+matharena_aime_2025,30,66,58,o3-mini (low),0.4,60.0,8e-06,0.3899,0.7541,False
+matharena_aime_2025,30,66,59,QwQ-32B-Preview,0.3667,63.33,4e-06,0.4221,0.7813,False
+matharena_aime_2025,30,66,60,gemini-2.0-pro,0.3333,66.67,2e-06,0.4548,0.8077,False
+matharena_aime_2025,30,66,61,DeepSeek-V3,0.3,70.0,1e-06,0.4882,0.8334,False
+matharena_aime_2025,30,66,62,gemini-2.0-flash,0.2667,73.33,0.0,0.5224,0.8582,False
+matharena_aime_2025,30,66,63,Llama-4-Maverick,0.2333,76.67,0.0,0.5573,0.8821,False
+matharena_aime_2025,30,66,64,DeepSeek-R1-Distill-1.5B,0.2,80.0,0.0,0.593,0.9049,False
+matharena_aime_2025,30,66,65,gpt-4o,0.1333,86.67,0.0,0.6676,0.9469,False
+matharena_aime_2025,30,66,66,Claude-3.5-Sonnet,0.0333,96.67,0.0,0.7915,0.9941,False

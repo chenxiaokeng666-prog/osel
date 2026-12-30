@@ -1,5 +1,5 @@
 ---
-title: "Did the new prompt really win? Compare two promptfoo runs"
+title: "Compare two promptfoo runs: is the difference significant?"
 description: "Compare two prompts, models or promptfoo result files test by test: which tests flipped, a paired confidence interval and an exact McNemar p-value."
 ---
 
@@ -9,6 +9,9 @@ description: "Compare two prompts, models or promptfoo result files test by test
 When a new prompt or model moves that rate by a few tests, the number alone can't tell you whether
 the change is real or noise from which tests happen to be in your suite. osel can import promptfoo's
 results file and compare two runs test by test, with an exact paired interval and McNemar test.
+
+Nothing installed yet? [Drop your two result files on a web page](compare-files.md) to compare the
+pass/fail results in your browser.
 
 To run this check on every pull request, see [promptfoo in CI](promptfoo-ci.md).
 
@@ -87,6 +90,7 @@ tests the baseline passed and passes 1 the baseline failed:
 
 ```text
   pass                0.7500    0.4000   -0.3500     20        [-0.5645, -0.0630]  DEGRADED
+  pass: effect size d_z = -0.596
   pass: exact paired interval (Newcombe score); flips 8 worse, 1 better; McNemar exact p = 0.03906
 ```
 

@@ -1,0 +1,66 @@
+benchmark,n_questions,n_models,rank,higher,lower,acc_higher,acc_lower,gap_pts,flips_for,flips_against,mcnemar_p,exact_low,exact_high,exact_resolved,bootstrap_resolved
+matharena_aime_2025,30,66,1,GPT-5.2 (high),GPT-5.2 (xhigh),1.0,1.0,0.0,0,0,1.0,-0.1135,0.1135,False,False
+matharena_aime_2025,30,66,2,GPT-5.2 (xhigh),DeepSeek-v3.2 (Think),1.0,0.9667,3.33,1,0,1.0,-0.0834,0.1667,False,False
+matharena_aime_2025,30,66,3,DeepSeek-v3.2 (Think),DeepSeek-v3.2-Speciale,0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,4,DeepSeek-v3.2-Speciale,GLM 4.5,0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,5,GLM 4.5,GLM 4.7,0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,6,GLM 4.7,GLM 5,0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,7,GLM 5,GPT-5 (high),0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,8,GPT-5 (high),Gemini 3 Flash,0.9667,0.9667,0.0,1,1,1.0,-0.1371,0.1371,False,False
+matharena_aime_2025,30,66,9,Gemini 3 Flash,Grok 4,0.9667,0.9667,0.0,1,1,1.0,-0.1371,0.1371,False,False
+matharena_aime_2025,30,66,10,Grok 4,Step 3.5 Flash,0.9667,0.9667,0.0,0,0,1.0,-0.1225,0.1225,False,False
+matharena_aime_2025,30,66,11,Step 3.5 Flash,DeepSeek-R1-0528,0.9667,0.9333,3.33,1,0,1.0,-0.093,0.1735,False,False
+matharena_aime_2025,30,66,12,DeepSeek-R1-0528,DeepSeek-v3.1 (Think),0.9333,0.9333,0.0,0,0,1.0,-0.116,0.116,False,False
+matharena_aime_2025,30,66,13,DeepSeek-v3.1 (Think),DeepSeek-v3.2-Exp (Think),0.9333,0.9333,0.0,0,0,1.0,-0.116,0.116,False,False
+matharena_aime_2025,30,66,14,DeepSeek-v3.2-Exp (Think),GLM 4.6,0.9333,0.9333,0.0,1,1,1.0,-0.145,0.145,False,False
+matharena_aime_2025,30,66,15,GLM 4.6,GPT OSS 120B (high),0.9333,0.9333,0.0,1,1,1.0,-0.145,0.145,False,False
+matharena_aime_2025,30,66,16,GPT OSS 120B (high),GPT-5-mini (high),0.9333,0.9333,0.0,1,1,1.0,-0.145,0.145,False,False
+matharena_aime_2025,30,66,17,GPT-5-mini (high),Gemini 2.5 Pro,0.9333,0.9333,0.0,0,0,1.0,-0.116,0.116,False,False
+matharena_aime_2025,30,66,18,Gemini 2.5 Pro,Gemini 3 Pro (preview),0.9333,0.9333,0.0,1,1,1.0,-0.145,0.145,False,False
+matharena_aime_2025,30,66,19,Gemini 3 Pro (preview),Grok 4 Fast R,0.9333,0.9333,0.0,2,2,1.0,-0.1575,0.1575,False,False
+matharena_aime_2025,30,66,20,Grok 4 Fast R,Kimi K2.5 (Think),0.9333,0.9333,0.0,1,1,1.0,-0.145,0.145,False,False
+matharena_aime_2025,30,66,21,Kimi K2.5 (Think),o3-mini (high),0.9333,0.9333,0.0,0,0,1.0,-0.116,0.116,False,False
+matharena_aime_2025,30,66,22,o3-mini (high),Claude-Sonnet-4.5 (Think),0.9333,0.9,3.33,1,0,1.0,-0.0877,0.1675,False,False
+matharena_aime_2025,30,66,23,Claude-Sonnet-4.5 (Think),GLM 4.5 Air,0.9,0.9,0.0,0,0,1.0,-0.1097,0.1097,False,False
+matharena_aime_2025,30,66,24,GLM 4.5 Air,GPT-5.1 (high),0.9,0.9,0.0,1,1,1.0,-0.14,0.14,False,False
+matharena_aime_2025,30,66,25,GPT-5.1 (high),Grok 4.1 Fast (Reasoning),0.9,0.9,0.0,1,1,1.0,-0.14,0.14,False,False
+matharena_aime_2025,30,66,26,Grok 4.1 Fast (Reasoning),Kimi K2 Thinking,0.9,0.9,0.0,1,1,1.0,-0.14,0.14,False,False
+matharena_aime_2025,30,66,27,Kimi K2 Thinking,o3 (high),0.9,0.9,0.0,0,0,1.0,-0.1097,0.1097,False,False
+matharena_aime_2025,30,66,28,o3 (high),GPT OSS 20B (high),0.9,0.8667,3.33,2,1,1.0,-0.1144,0.186,False,False
+matharena_aime_2025,30,66,29,GPT OSS 20B (high),GPT-5-nano (high),0.8667,0.8667,0.0,1,1,1.0,-0.1352,0.1352,False,False
+matharena_aime_2025,30,66,30,GPT-5-nano (high),Gemini 2.5 Pro (05-06),0.8667,0.8667,0.0,0,0,1.0,-0.1035,0.1035,False,False
+matharena_aime_2025,30,66,31,Gemini 2.5 Pro (05-06),Grok 3 Mini (high),0.8667,0.8667,0.0,2,2,1.0,-0.1608,0.1608,False,False
+matharena_aime_2025,30,66,32,Grok 3 Mini (high),QED-Nano,0.8667,0.8667,0.0,1,1,1.0,-0.1352,0.1352,False,False
+matharena_aime_2025,30,66,33,QED-Nano,o4-mini (medium),0.8667,0.8667,0.0,1,1,1.0,-0.1352,0.1352,False,False
+matharena_aime_2025,30,66,34,o4-mini (medium),DeepSeek-R1,0.8667,0.8333,3.33,2,1,1.0,-0.1106,0.1814,False,False
+matharena_aime_2025,30,66,35,DeepSeek-R1,K2-Think,0.8333,0.8333,0.0,2,2,1.0,-0.157,0.157,False,False
+matharena_aime_2025,30,66,36,K2-Think,Phi-4-reasoning-plus,0.8333,0.8333,0.0,1,1,1.0,-0.1307,0.1307,False,False
+matharena_aime_2025,30,66,37,Phi-4-reasoning-plus,o4-mini (high),0.8333,0.8333,0.0,2,2,1.0,-0.157,0.157,False,False
+matharena_aime_2025,30,66,38,o4-mini (high),Qwen3-235B-A22B,0.8333,0.8,3.33,3,2,1.0,-0.133,0.2001,False,False
+matharena_aime_2025,30,66,39,Qwen3-235B-A22B,Qwen3-30B-A3B,0.8,0.8,0.0,1,1,1.0,-0.1265,0.1265,False,False
+matharena_aime_2025,30,66,40,Qwen3-30B-A3B,o1 (medium),0.8,0.8,0.0,3,3,1.0,-0.1764,0.1764,False,False
+matharena_aime_2025,30,66,41,o1 (medium),o3-mini (medium),0.8,0.7667,3.33,4,3,1.0,-0.1527,0.2176,False,False
+matharena_aime_2025,30,66,42,o3-mini (medium),Gemini 2.5 Flash (Thinking),0.7667,0.7,6.67,6,4,0.75390625,-0.1467,0.2727,False,False
+matharena_aime_2025,30,66,43,Gemini 2.5 Flash (Thinking),Claude-Opus-4.0 (Think),0.7,0.6667,3.33,4,3,1.0,-0.1466,0.2105,False,False
+matharena_aime_2025,30,66,44,Claude-Opus-4.0 (Think),DeepSeek-R1-Distill-32B,0.6667,0.6333,3.33,6,5,1.0,-0.1844,0.2466,False,False
+matharena_aime_2025,30,66,45,DeepSeek-R1-Distill-32B,s1.1-32B,0.6333,0.6333,0.0,3,3,1.0,-0.1655,0.1655,False,False
+matharena_aime_2025,30,66,46,s1.1-32B,Grok 3 Mini (low),0.6333,0.6,3.33,3,2,1.0,-0.1206,0.1845,False,False
+matharena_aime_2025,30,66,47,Grok 3 Mini (low),OpenThinker-32B,0.6,0.6,0.0,3,3,1.0,-0.1643,0.1643,False,False
+matharena_aime_2025,30,66,48,OpenThinker-32B,QwQ-32B,0.6,0.6,0.0,3,3,1.0,-0.1643,0.1643,False,False
+matharena_aime_2025,30,66,49,QwQ-32B,gemini-2.0-flash-thinking,0.6,0.6,0.0,4,4,1.0,-0.1859,0.1859,False,False
+matharena_aime_2025,30,66,50,gemini-2.0-flash-thinking,o4-mini (low),0.6,0.6,0.0,5,5,1.0,-0.2053,0.2053,False,False
+matharena_aime_2025,30,66,51,o4-mini (low),DeepSeek-R1-Distill-14B,0.6,0.5667,3.33,3,2,1.0,-0.1197,0.1833,False,False
+matharena_aime_2025,30,66,52,DeepSeek-R1-Distill-14B,DeepSeek-R1-Distill-70B,0.5667,0.5667,0.0,1,1,1.0,-0.1076,0.1076,False,False
+matharena_aime_2025,30,66,53,DeepSeek-R1-Distill-70B,LIMO,0.5667,0.5667,0.0,3,3,1.0,-0.1634,0.1634,False,False
+matharena_aime_2025,30,66,54,LIMO,GPT-5-nano (low),0.5667,0.5,6.67,4,2,0.6875,-0.0983,0.2245,False,False
+matharena_aime_2025,30,66,55,GPT-5-nano (low),Claude-3.7-Sonnet (Think),0.5,0.4667,3.33,6,5,1.0,-0.1819,0.2438,False,False
+matharena_aime_2025,30,66,56,Claude-3.7-Sonnet (Think),DeepSeek-V3-03-24,0.4667,0.4667,0.0,3,3,1.0,-0.1629,0.1629,False,False
+matharena_aime_2025,30,66,57,DeepSeek-V3-03-24,o3-mini (low),0.4667,0.4,6.67,3,1,0.625,-0.0727,0.2004,False,False
+matharena_aime_2025,30,66,58,o3-mini (low),QwQ-32B-Preview,0.4,0.3667,3.33,2,1,1.0,-0.093,0.1577,False,False
+matharena_aime_2025,30,66,59,QwQ-32B-Preview,gemini-2.0-pro,0.3667,0.3333,3.33,3,2,1.0,-0.1219,0.1862,False,False
+matharena_aime_2025,30,66,60,gemini-2.0-pro,DeepSeek-V3,0.3333,0.3,3.33,3,2,1.0,-0.1236,0.1883,False,False
+matharena_aime_2025,30,66,61,DeepSeek-V3,gemini-2.0-flash,0.3,0.2667,3.33,2,1,1.0,-0.0986,0.1654,False,False
+matharena_aime_2025,30,66,62,gemini-2.0-flash,Llama-4-Maverick,0.2667,0.2333,3.33,2,1,1.0,-0.1012,0.1688,False,False
+matharena_aime_2025,30,66,63,Llama-4-Maverick,DeepSeek-R1-Distill-1.5B,0.2333,0.2,3.33,2,1,1.0,-0.104,0.1727,False,False
+matharena_aime_2025,30,66,64,DeepSeek-R1-Distill-1.5B,gpt-4o,0.2,0.1333,6.67,4,2,0.6875,-0.1118,0.2445,False,False
+matharena_aime_2025,30,66,65,gpt-4o,Claude-3.5-Sonnet,0.1333,0.0333,10.0,3,0,0.25,-0.0412,0.2603,False,False

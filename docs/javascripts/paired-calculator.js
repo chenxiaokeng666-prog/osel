@@ -5,7 +5,8 @@
  * McNemar p-value, Newcombe (1998) method 10 paired interval at 95%, and the minimum detectable
  * gap. tests/test_docs_calculator.py compares the two through Node. Part 2 connects them to the
  * page. Everything runs in the browser: no dependencies and no network requests. User input is only
- * ever written to the page with textContent.
+ * ever written to the page with textContent. A shared link keeps the four counts in the URL fragment
+ * (after #), which browsers do not send to the server.
  */
 (function () {
   "use strict";
@@ -401,6 +402,7 @@
     const note = detectableNote(r);
     const rates = ratePair(r.rateA, r.rateB);
     return {
+      counts: counts,
       title: v.title,
       notes: note ? v.notes.concat(note) : v.notes,
       rows: [
@@ -455,6 +457,30 @@
     };
   }
 
+  // "#counts=both,onlyA,onlyB,neither" for the link to a result.
+  function countsToFragment(counts) {
+    return "#counts=" + counts.join(",");
+  }
+
+  // The four counts as text, or null if this is some other fragment. parseCounts checks the values.
+  function fragmentToCounts(fragment) {
+    const m = /^#counts=([0-9]{1,7}),([0-9]{1,7}),([0-9]{1,7}),([0-9]{1,7})$/.exec(fragment);
+    return m ? m.slice(1) : null;
+  }
+
+  // One paragraph of Markdown for a pull request, an issue or a chat.
+  // `cautions` are sentences the compare-files page adds; the calculator passes none.
+  function markdown(rep, link, cautions) {
+    const r = compare(rep.counts[0], rep.counts[1], rep.counts[2], rep.counts[3]);
+    return (
+      "**" + rep.title + ".** B − A: " + points(r.diff, true) + ", 95% interval " +
+      points(r.low, true) + " to " + points(r.high, true) + ", exact McNemar p " +
+      (r.p < 0.0001 ? "" : "= ") + formatP(r.p) + " (" + count(r.n, "item", "items") + ", " +
+      count(r.onlyA + r.onlyB, "flip", "flips") + "). " +
+      (cautions || []).map((text) => text + " ").join("") + "[Open this result](" + link + ")"
+    );
+  }
+
   // ---- Part 2: the page ------------------------------------------------------------------------
 
   function element(tag, text) {
@@ -481,6 +507,71 @@
     output.replaceChildren(title, ...rep.notes.map((n) => element("p", n)), table);
   }
 
+  // The copy buttons sit outside the result's live region, so using them does not read it out again.
+  function showShareButtons(box, status, rep, cautions) {
+    const here = window.location.href.split("#")[0].split("?")[0];
+    // A link copied on the compare-files page opens the calculator.
+    const link = here.replace(/compare-files(\/|\.html)?$/, "calculator$1") + countsToFragment(rep.counts);
+    const byHand = element("textarea"); // only shown when the browser refuses clipboard access
+    byHand.readOnly = true;
+    byHand.rows = 4;
+    byHand.setAttribute("aria-label", "Text to copy");
+    const button = function (label, text) {
+      const b = element("button", label);
+      b.type = "button";
+      b.className = "md-button";
+      b.addEventListener("click", function () {
+        const copied = function () {
+          byHand.remove();
+          status.textContent = "Copied.";
+        };
+        const failed = function () {
+          status.textContent = "The browser did not allow copying. Copy the selected text instead.";
+          byHand.value = text;
+          box.appendChild(byHand);
+          byHand.focus();
+          byHand.select();
+        };
+        status.textContent = "";
+        if (!navigator.clipboard) return failed();
+        navigator.clipboard.writeText(text).then(copied, failed);
+      });
+      return b;
+    };
+    box.replaceChildren(
+      button("Copy link to this result", link), button("Copy as Markdown", markdown(rep, link, cautions))
+    );
+    if (cautions && cautions.length) {
+      box.appendChild(element("p", "The link opens only the four counts, without these cautions."));
+    }
+  }
+
+  let edited = false; // the counts were changed by hand since the last shared link was opened
+
+  // Take "#counts=..." out of the address once it no longer matches the form.
+  function dropSharedCounts() {
+    if (!fragmentToCounts(window.location.hash)) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+
+  // Fill in and run the first form when the page is opened from a shared link.
+  function openSharedResult() {
+    const counts = fragmentToCounts(window.location.hash);
+    const form = document.getElementById("osel-counts");
+    if (!counts || !form) return;
+    Array.from(form.querySelectorAll("input")).forEach((f, i) => { f.value = counts[i]; });
+    edited = false;
+    window.history.replaceState({ oselOpened: true }, ""); // so Back can tell this from a new link
+    form.requestSubmit();
+    form.scrollIntoView();
+  }
+
+  function onHashChange() {
+    const state = window.history.state;
+    if (edited && state && state.oselOpened) dropSharedCounts(); // Back: keep what was typed
+    else openSharedResult();
+  }
+
   function connect(formId, compute) {
     const form = document.getElementById(formId);
     if (!form) return;
@@ -488,9 +579,15 @@
     const button = form.querySelector("button");
     const output = document.getElementById(formId + "-result");
     const error = document.getElementById(formId + "-error");
+    const share = document.getElementById(formId + "-share"); // not on the pass-rate form
+    const status = document.getElementById(formId + "-copied");
     const clear = function () {
       output.replaceChildren();
       error.textContent = "";
+      if (share) {
+        share.replaceChildren();
+        status.textContent = "";
+      }
       fields.forEach((f) => f.removeAttribute("aria-invalid"));
     };
     form.addEventListener("input", clear); // never leave a result beside different input
@@ -498,7 +595,9 @@
       event.preventDefault();
       clear();
       try {
-        show(output, compute(fields.map((f) => f.value)));
+        const rep = compute(fields.map((f) => f.value));
+        show(output, rep);
+        if (share) showShareButtons(share, status, rep);
       } catch (e) {
         if (!(e instanceof InputError)) throw e;
         error.textContent = e.message;
@@ -512,11 +611,22 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       compare, mcnemarExact, minDetectable, powerFunction, parseCounts, parsePasted, ratesOnly,
-      ratesReport, report, verdict, formatP,
+      ratesReport, report, verdict, formatP, countsToFragment, fragmentToCounts, markdown,
     };
   } else {
+    // For compare-files.js, so that the statistics and the result table exist only once.
+    window.OSELPaired = { compare: compare, report: report, show: show, share: showShareButtons };
     connect("osel-counts", (texts) => report(parseCounts(texts)));
     connect("osel-paste", (texts) => report(parsePasted(texts[0])));
     connect("osel-rates", ratesReport);
+    openSharedResult();
+    window.addEventListener("hashchange", onHashChange);
+    const counts = document.getElementById("osel-counts");
+    if (counts) {
+      counts.addEventListener("input", function () {
+        edited = true;
+        dropSharedCounts();
+      });
+    }
   }
 })();

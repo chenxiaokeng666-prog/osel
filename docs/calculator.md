@@ -1,4 +1,9 @@
-# Is this difference real?
+---
+title: "McNemar test calculator: is this eval difference real?"
+description: "Enter pass and fail counts for two models or prompts on the same questions. Exact McNemar test and paired interval, computed in your browser."
+---
+
+# McNemar test calculator: is this difference real?
 
 You ran two models or prompts on the **same items**, and one passed more often. This page tells you
 whether that could easily be chance. There is nothing to install, and your numbers stay in your
@@ -7,8 +12,11 @@ browser: the calculator sends and stores nothing.
 What matters is not only the two pass rates but the **flips**: the items where one passes and the
 other fails.
 
+Have the two result files? [Drop them on the file comparison page](compare-files.md) instead of
+counting by hand.
+
 <style>
-.osel-calc { margin: 1em 0 2em; }
+.osel-calc { margin: 1em 0 2em; scroll-margin-top: 3.5rem; }
 .osel-calc fieldset { border: 1px solid var(--md-default-fg-color--light); border-radius: .2rem; margin: 0; padding: .8rem; }
 .osel-calc legend { font-weight: 700; padding: 0 .3rem; }
 .osel-calc-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); margin-bottom: .8rem; }
@@ -19,6 +27,7 @@ other fails.
 .osel-calc button[disabled] { cursor: not-allowed; opacity: .5; }
 .osel-calc :is(input, textarea, button):focus-visible { outline: 3px solid var(--md-typeset-a-color); outline-offset: 2px; }
 .osel-calc-error { font-weight: 700; }
+.osel-calc-share .md-button { margin: 0 .6rem .6rem 0; }
 .osel-calc-verdict { font-size: 1.15em; }
 .osel-calc td, .osel-calc th { overflow-wrap: anywhere; }
 </style>
@@ -39,6 +48,8 @@ other fails.
 </fieldset>
 <div class="osel-calc-error" id="osel-counts-error" role="alert"></div>
 <div id="osel-counts-result" role="status"></div>
+<div class="osel-calc-share" id="osel-counts-share"></div>
+<p id="osel-counts-copied" role="status"></p>
 </form>
 
 To try it, enter 274, 15, 21 and 190. B passes 1.20 points more often, but p = 0.4050 and the
@@ -56,6 +67,8 @@ interval runs from −1.18 to +3.57 points, so the 500 items do not settle it.
 </fieldset>
 <div class="osel-calc-error" id="osel-paste-error" role="alert"></div>
 <div id="osel-paste-result" role="status"></div>
+<div class="osel-calc-share" id="osel-paste-share"></div>
+<p id="osel-paste-copied" role="status"></p>
 </form>
 
 Both results on a line must belong to the same item. The page can detect a missing value, but not two
@@ -81,7 +94,17 @@ your data.
 <div id="osel-rates-result" role="status"></div>
 </form>
 
+## Share a result
+
+Under each result, **Copy link to this result** gives you a link that opens the same numbers, and
+**Copy as Markdown** gives you a short summary for a pull request or a chat. The link holds the four
+counts after the `#` sign, a part of the address that browsers do not send to the website. Anyone
+who has the link can read the counts.
+
 <script src="../javascripts/paired-calculator.js"></script>
+
+Say in your message what A and B are: the summary does not know.
+
 
 ## How to read the result
 
